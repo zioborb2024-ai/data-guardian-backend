@@ -1,0 +1,10 @@
+[
+  {
+    "timestamp": "2025-10-27T08:48:30.572317",
+    "device_id": "322cd3e7a79c3270",
+    "action": "remote_locate_success",
+    "details": "Device located: Delhi, National Capital Territory of Delhi, India (IP: 47.31.189.192)",
+    "success": true,
+    "user": "HP"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "security_level": "High",
+  "auto_lock_timeout_minutes": 30,
+  "max_login_attempts": "3",
+  "enable_biometric_auth": false,
+  "trusted_devices": [
+    "de039028acdb7ae8",
+    "b22c75c654cde4d0"
+  ],
+  "mfa_enabled": false,
+  "recovery_questions": {},
+  "emergency_codes": [
+    "1A87-43B8-029E-D84F",
+    "2DEB-9659-D37E-4333",
+    "1DAA-6C5C-B2ED-0E41",
+    "B519-3ECF-C02D-7A88",
+    "6F25-098D-5363-8161"
+  ],
+  "permissions": {
+    "read": true,
+    "write": true,
+    "print": true,
+    "admin": false
+  },
+  "threat_blocking_active": true,
+  "cross_device_notifications": true,
+  "startup_verification_enabled": false,
+  "otp_secret": null,
+  "user_email": "theardentallies@gmail.com",
+  "user_phone": "+9198998012090",
+  "email_config": {
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "app_password": ""
+  },
+  "twilio_config": {},
+  "totp_time_offset": 0,
+  "remote_enabled": true,
+  "device_uuid": "a79bcd86-4ae8-4e69-bcf8-fdd5a4f62862",
+  "remote_auth_token": "gmmKkLMOEwOzLBx0wUMP9hgotQyuoHoP9mvmseURANE",
+  "emergency_contacts": [
+    "CyberSentinelsOfficial@gmail.com",
+    "514622@gr.balbharati.org"
+  ],
+  "auto_wipe_enabled": true,
+  "location_tracking": true,
+  "remote_dashboard_port": 8080
+}

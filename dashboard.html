@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataGuardian Remote Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .header { 
+            background: linear-gradient(135deg, #2d1b69 0%, #4dabf7 100%);
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(77, 171, 247, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .header h1 { 
+            font-size: 2.5em; 
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .header p { 
+            font-size: 1.1em; 
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 30px 20px; 
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4dabf7, #2d1b69);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(77, 171, 247, 0.3);
+        }
+        
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(77, 171, 247, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success { background: linear-gradient(135deg, #00d4aa, #00a884); }
+        .btn-warning { background: linear-gradient(135deg, #ffb400, #ff8c00); }
+        .btn-danger { background: linear-gradient(135deg, #e94560, #c72c41); }
+        
+        .status-bar {
+            background: rgba(26, 26, 46, 0.6);
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+        
+        .status-online { background: #00d4aa; }
+        .status-offline { background: #e94560; }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 25px; 
+            margin-top: 20px; 
+        }
+        
+        .card { 
+            background: rgba(26, 26, 46, 0.85);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(77, 171, 247, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4dabf7, #00d4aa);
+        }
+        
+        .card:hover { 
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(77, 171, 247, 0.3);
+            border-color: rgba(77, 171, 247, 0.6);
+        }
+        
+        .card h3 { 
+            color: #4dabf7; 
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3em;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(77, 171, 247, 0.2);
+        }
+        
+        .card p {
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .card p:last-child {
+            border-bottom: none;
+        }
+        
+        .card strong {
+            color: #8892b0;
+            font-weight: 500;
+        }
+        
+        .card span {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .status-high { 
+            color: #e94560 !important; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+        
+        .status-medium { 
+            color: #ffb400 !important; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 180, 0, 0.5);
+        }
+        
+        .status-low { 
+            color: #00d4aa !important; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 212, 170, 0.5);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: rgba(0, 212, 170, 0.2); color: #00d4aa; }
+        .badge-warning { background: rgba(255, 180, 0, 0.2); color: #ffb400; }
+        .badge-danger { background: rgba(233, 69, 96, 0.2); color: #e94560; }
+        .badge-info { background: rgba(77, 171, 247, 0.2); color: #4dabf7; }
+        
+        .logs { 
+            max-height: 350px; 
+            overflow-y: auto; 
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 1px solid rgba(77, 171, 247, 0.2);
+        }
+        
+        .logs::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .logs::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .logs::-webkit-scrollbar-thumb {
+            background: rgba(77, 171, 247, 0.5);
+            border-radius: 10px;
+        }
+        
+        .logs::-webkit-scrollbar-thumb:hover {
+            background: rgba(77, 171, 247, 0.7);
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .metric-large {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #4dabf7, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4dabf7, #00d4aa);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #8892b0;
+            font-size: 0.9em;
+        }
+        
+        .warning-banner {
+            background: rgba(255, 180, 0, 0.15);
+            border: 2px solid #ffb400;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffb400;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .command-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .command-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 22px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .command-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .command-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .command-icon {
+            font-size: 1.4em;
+        }
+        
+        .command-btn-orange {
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
+            box-shadow: 0 4px 15px rgba(255, 149, 0, 0.3);
+        }
+        
+        .command-btn-orange:hover {
+            box-shadow: 0 8px 25px rgba(255, 149, 0, 0.5);
+        }
+        
+        .command-btn-red {
+            background: linear-gradient(135deg, #e94560, #c72c41);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+        
+        .command-btn-red:hover {
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.5);
+        }
+        
+        .command-btn-blue {
+            background: linear-gradient(135deg, #4dabf7, #2d8ecf);
+            box-shadow: 0 4px 15px rgba(77, 171, 247, 0.3);
+        }
+        
+        .command-btn-blue:hover {
+            box-shadow: 0 8px 25px rgba(77, 171, 247, 0.5);
+        }
+        
+        .command-btn-green {
+            background: linear-gradient(135deg, #00d4aa, #00a884);
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+        }
+        
+        .command-btn-green:hover {
+            box-shadow: 0 8px 25px rgba(0, 212, 170, 0.5);
+        }
+        
+        @media (max-width: 1024px) {
+            .command-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .grid { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .command-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ DataGuardian Remote Dashboard</h1>
+        <p>Real-time Security Monitoring & Control Center</p>
+    </div>
+    
+    <div class="container">
+        <div class="controls">
+            <div class="status-bar">
+                <div class="status-indicator status-online" id="status-indicator"></div>
+                <span>System Status: <strong id="system-status">Online</strong></span>
+                <span style="margin-left: 20px;">Last Update: <strong id="last-update">Just now</strong></span>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn" onclick="loadData()">🔄 Refresh</button>
+                <button class="btn btn-success" onclick="exportData()">📊 Export</button>
+                <button class="btn btn-warning" onclick="toggleAutoRefresh()">⏱️ Auto-Refresh: <span id="auto-refresh-status">OFF</span></button>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>🖥️ Device Information</h3>
+                <p><strong>Device UUID:</strong> <span id="device_uuid">Loading...</span></p>
+                <p><strong>Device ID:</strong> <span id="device_id">Loading...</span></p>
+                <p><strong>Last Heartbeat:</strong> <span id="last_heartbeat">Loading...</span></p>
+                <p><strong>Location:</strong> <span id="location">Loading...</span></p>
+            </div>
+            
+            <div class="card">
+                <h3>🔒 Protection Status</h3>
+                <p><strong>Protected Files:</strong> <span id="protected_files" class="badge badge-info">0</span></p>
+                <p><strong>Encrypted Files:</strong> <span id="encrypted_files" class="badge badge-success">0</span></p>
+                <p><strong>Monitoring:</strong> <span id="monitoring_active">Loading...</span></p>
+                <p><strong>Stealth Mode:</strong> <span id="stealth_mode">Loading...</span></p>
+            </div>
+            
+            <div class="card">
+                <h3>🚨 Threat Analysis</h3>
+                <div class="metric-large" id="threat_score_large">0.00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="threat-progress" style="width: 0%"></div>
+                </div>
+                <p><strong>Threat Level:</strong> <span id="threat_status">Loading...</span></p>
+                <p><strong>Threats Detected:</strong> <span id="threats_detected">0</span></p>
+                <p><strong>AI Model:</strong> <span id="ai_model_status">Loading...</span></p>
+            </div>
+            
+            <div class="card">
+                <h3>⚙️ System Features</h3>
+                <p><strong>Remote Lock:</strong> <span id="remote_lock">Loading...</span></p>
+                <p><strong>Auto Wipe:</strong> <span id="auto_wipe">Loading...</span></p>
+                <p><strong>Startup Verification:</strong> <span id="startup_verification">Loading...</span></p>
+                <p><strong>Network Monitoring:</strong> <span id="network_monitoring">Loading...</span></p>
+                <p><strong>Process Monitoring:</strong> <span id="process_monitoring">Loading...</span></p>
+                <p><strong>Clipboard Monitoring:</strong> <span id="clipboard_monitoring">Loading...</span></p>
+            </div>
+            
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>📋 Available Commands</h3>
+                
+                <!-- Warning Banner -->
+                <div class="warning-banner">
+                    <span style="font-size: 1.5em;">⚠️</span>
+                    <span>Warning: These commands will be executed immediately on the target device. Use with caution.</span>
+                </div>
+                
+                <!-- Command Buttons Grid -->
+                <div class="command-grid">
+                    <button class="command-btn command-btn-orange" onclick="sendCommand('lock')">
+                        <span class="command-icon">🔒</span>
+                        Remote Lock Device
+                    </button>
+                    
+                    <button class="command-btn command-btn-red" onclick="confirmWipe()">
+                        <span class="command-icon">🗑️</span>
+                        Emergency Wipe Data
+                    </button>
+                    
+                    <button class="command-btn command-btn-blue" onclick="sendCommand('locate')">
+                        <span class="command-icon">📍</span>
+                        Get Device Location
+                    </button>
+                    
+                    <button class="command-btn command-btn-green" onclick="sendCommand('backup')">
+                        <span class="command-icon">💾</span>
+                        Backup Protected Files
+                    </button>
+                    
+                    <button class="command-btn command-btn-blue" onclick="sendCommand('screenshot')">
+                        <span class="command-icon">📸</span>
+                        Take Screenshot
+                    </button>
+                    
+                    <button class="command-btn command-btn-orange" onclick="sendCommand('alert')">
+                        <span class="command-icon">🔔</span>
+                        Show Alert Message
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>📋 Recent Activity Logs</h3>
+                <div class="logs" id="recent_logs">
+                    <div class="log-entry">Loading activity logs...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🛡️ DataGuardian v2.0 - Advanced Protection Suite</p>
+            <p>© 2024 DataGuardian. All rights reserved.</p>
+        </div>
+    </div>
+    
+    <script>
+        let autoRefreshInterval = null;
+        let autoRefreshEnabled = false;
+        
+        function loadData() {
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+                    // Update last update time
+                    const now = new Date();
+                    document.getElementById('last-update').textContent = now.toLocaleTimeString();
+                    
+                    // Device Information
+                    document.getElementById('device_uuid').textContent = data.device_uuid || 'N/A';
+                    document.getElementById('device_id').textContent = data.device_id || 'N/A';
+                    document.getElementById('last_heartbeat').textContent = data.last_heartbeat || 'N/A';
+                    document.getElementById('location').textContent = data.location || 'N/A';
+                    
+                    // Protection Status with badges
+                    document.getElementById('protected_files').textContent = data.protected_files_count || '0';
+                    document.getElementById('encrypted_files').textContent = data.encrypted_files_count || '0';
+                    
+                    const monitoringSpan = document.getElementById('monitoring_active');
+                    monitoringSpan.innerHTML = data.monitoring_active ? 
+                        '<span class="badge badge-success">✅ Active</span>' : 
+                        '<span class="badge badge-danger">❌ Inactive</span>';
+                    
+                    const stealthSpan = document.getElementById('stealth_mode');
+                    stealthSpan.innerHTML = data.stealth_mode ? 
+                        '<span class="badge badge-success">✅ Active</span>' : 
+                        '<span class="badge badge-info">❌ Inactive</span>';
+                    
+                    // Threat Analysis with progress bar
+                    const threatScore = data.threat_score || 0;
+                    document.getElementById('threat_score_large').textContent = threatScore.toFixed(2);
+                    
+                    const threatProgress = document.getElementById('threat-progress');
+                    threatProgress.style.width = (threatScore * 100) + '%';
+                    
+                    if (threatScore > 0.7) {
+                        threatProgress.style.background = 'linear-gradient(90deg, #e94560, #c72c41)';
+                    } else if (threatScore > 0.4) {
+                        threatProgress.style.background = 'linear-gradient(90deg, #ffb400, #ff8c00)';
+                    } else {
+                        threatProgress.style.background = 'linear-gradient(90deg, #00d4aa, #00a884)';
+                    }
+                    
+                    const threatStatus = document.getElementById('threat_status');
+                    threatStatus.textContent = data.threat_status || 'Unknown';
+                    threatStatus.className = 'status-' + (data.threat_level_class || 'low');
+                    
+                    document.getElementById('threats_detected').textContent = data.threats_detected || '0';
+                    
+                    const aiModelSpan = document.getElementById('ai_model_status');
+                    aiModelSpan.innerHTML = data.ai_model_status === 'Trained' ? 
+                        '<span class="badge badge-success">✅ ' + data.ai_model_status + '</span>' : 
+                        '<span class="badge badge-warning">⏳ ' + (data.ai_model_status || 'Unknown') + '</span>';
+                    
+                    // System Features with badges
+                    const remoteLockSpan = document.getElementById('remote_lock');
+                    remoteLockSpan.innerHTML = data.remote_lock ? 
+                        '<span class="badge badge-danger">🔒 Active</span>' : 
+                        '<span class="badge badge-info">🔓 Inactive</span>';
+                    
+                    const autoWipeSpan = document.getElementById('auto_wipe');
+                    autoWipeSpan.innerHTML = data.auto_wipe ? 
+                        '<span class="badge badge-danger">⚠️ Enabled</span>' : 
+                        '<span class="badge badge-info">❌ Disabled</span>';
+                    
+                    const startupVerSpan = document.getElementById('startup_verification');
+                    startupVerSpan.innerHTML = data.startup_verification ? 
+                        '<span class="badge badge-success">✅ Enabled</span>' : 
+                        '<span class="badge badge-warning">❌ Disabled</span>';
+                    
+                    const networkMonSpan = document.getElementById('network_monitoring');
+                    networkMonSpan.innerHTML = data.network_monitoring ? 
+                        '<span class="badge badge-success">✅ Active</span>' : 
+                        '<span class="badge badge-warning">❌ Inactive</span>';
+                    
+                    const processMonSpan = document.getElementById('process_monitoring');
+                    processMonSpan.innerHTML = data.process_monitoring ? 
+                        '<span class="badge badge-success">✅ Active</span>' : 
+                        '<span class="badge badge-warning">❌ Inactive</span>';
+                    
+                    const clipboardMonSpan = document.getElementById('clipboard_monitoring');
+                    clipboardMonSpan.innerHTML = data.clipboard_monitoring ? 
+                        '<span class="badge badge-success">✅ Active</span>' : 
+                        '<span class="badge badge-warning">❌ Inactive</span>';
+                    
+                    // Recent Logs
+                    const logsDiv = document.getElementById('recent_logs');
+                    if (data.recent_logs && data.recent_logs.length > 0) {
+                        const logEntries = data.recent_logs.slice(-20).reverse().map(log => 
+                            '<div class="log-entry">' + log + '</div>'
+                        ).join('');
+                        logsDiv.innerHTML = logEntries;
+                    } else {
+                        logsDiv.innerHTML = '<div class="log-entry">No recent logs available</div>';
+                    }
+                    
+                    // Update status indicator
+                    const statusIndicator = document.getElementById('status-indicator');
+                    statusIndicator.className = 'status-indicator status-online';
+                    document.getElementById('system-status').textContent = 'Online';
+                })
+                .catch(error => {
+                    console.error('Error loading data:', error);
+                    document.getElementById('recent_logs').innerHTML = 
+                        '<div class="log-entry" style="color: #e94560;">❌ Error loading dashboard data</div>';
+                    
+                    // Update status indicator to offline
+                    const statusIndicator = document.getElementById('status-indicator');
+                    statusIndicator.className = 'status-indicator status-offline';
+                    document.getElementById('system-status').textContent = 'Offline';
+                });
+        }
+        
+        function exportData() {
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+                    const dataStr = JSON.stringify(data, null, 2);
+                    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                    const url = URL.createObjectURL(dataBlob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'dataguardian_export_' + new Date().toISOString().slice(0,10) + '.json';
+                    link.click();
+                    URL.revokeObjectURL(url);
+                })
+                .catch(error => {
+                    alert('Failed to export data: ' + error.message);
+                });
+        }
+        
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const statusSpan = document.getElementById('auto-refresh-status');
+            
+            if (autoRefreshEnabled) {
+                statusSpan.textContent = 'ON';
+                autoRefreshInterval = setInterval(loadData, 10000); // Refresh every 10 seconds
+            } else {
+                statusSpan.textContent = 'OFF';
+                if (autoRefreshInterval) {
+                    clearInterval(autoRefreshInterval);
+                    autoRefreshInterval = null;
+                }
+            }
+        }
+        
+        function sendCommand(command) {
+            const confirmMsg = {
+                'lock': 'Are you sure you want to LOCK the device remotely?',
+                'locate': 'Get current device location?',
+                'backup': 'Start backup of protected files?',
+                'screenshot': 'Take a screenshot of the device?',
+                'alert': 'Trigger security alert on the device?'
+            };
+            
+            if (confirm(confirmMsg[command] || 'Execute this command?')) {
+                fetch('/api/command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        command: command,
+                        timestamp: new Date().toISOString()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Command sent successfully: ' + command);
+                        loadData(); // Refresh data
+                    } else {
+                        alert('❌ Command failed: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('❌ Failed to send command: ' + error.message);
+                });
+            }
+        }
+        
+        function confirmWipe() {
+            const password = prompt('⚠️ WARNING: This will permanently delete all protected files!\n\nEnter "WIPE" to confirm:');
+            if (password === 'WIPE') {
+                if (confirm('FINAL WARNING: This action cannot be undone! Continue?')) {
+                    sendCommand('wipe');
+                }
+            } else if (password !== null) {
+                alert('❌ Incorrect confirmation. Wipe cancelled.');
+            }
+        }
+        
+        // Load data on page load
+        loadData();
+        
+        // Auto-refresh every 30 seconds by default
+        setInterval(loadData, 30000);
+    </script>
+</body>
+</html>

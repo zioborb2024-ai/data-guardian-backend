@@ -1,0 +1,31 @@
+{
+  "protected_files": [
+    {
+      "name": "THE ROLE OF YOUTH IN RURAL TRANSFORMATION_Atharv_Khandelwal.pdf",
+      "path": "C:/Users/HP/.dataguardian/encrypted/THE ROLE OF YOUTH IN RURAL TRANSFORMATION_Atharv_Khandelwal.pdf",
+      "anchored": true,
+      "encrypted": true,
+      "status": "Encrypted",
+      "added_date": "2025-11-28T13:09:02.644521",
+      "size": 104693,
+      "encrypted_path": "C:\\Users\\HP\\.dataguardian\\encrypted\\THE ROLE OF YOUTH IN RURAL TRANSFORMATION_Atharv_Khandelwal.pdf.dgenc",
+      "original_path": "C:/Users/HP/.dataguardian/encrypted/THE ROLE OF YOUTH IN RURAL TRANSFORMATION_Atharv_Khandelwal.pdf"
+    }
+  ],
+  "startup_verification_enabled": false,
+  "remote_enabled": true,
+  "remote_server_url": "https://dataguardian-remote.herokuapp.com",
+  "device_location": "Delhi, National Capital Territory of Delhi, India",
+  "device_uuid": "5844e3db-ae3c-440d-8498-dc2a963ea691",
+  "device_id": "DG-EE1315F7909517F8",
+  "network_monitoring": true,
+  "process_monitoring": true,
+  "clipboard_monitoring": true,
+  "keyboard_monitoring": false,
+  "security_level": "High",
+  "auto_lock_timeout_minutes": 30,
+  "theme": "Dark",
+  "emergency_contacts": [
+    "514622@gr.balbharati.org"
+  ]
+}

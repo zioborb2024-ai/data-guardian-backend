@@ -1,0 +1,76 @@
+ATTRIBUTE ANALYSIS FOR DataGuardian.py
+==========================================
+
+Total attributes in code: 192
+Attributes in __init__: 145
+Missing from __init__: 49
+
+CATEGORIZATION OF MISSING ATTRIBUTES:
+==========================================
+
+1. AIThreatDetector Class (NOT DataGuardianFinal) - OK ✅
+   - self.DBSCAN (line 135)
+   - self.IsolationForest (line 133)
+   - self.StandardScaler (line 134)
+   - self.baseline_established (line 164)
+   - self.dbscan (line 177)
+   - self.feature_history (line 179)
+   - self.file_access_patterns (line 160)
+   - self.isolation_forest (line 171)
+   - self.joblib (line 137)
+   - self.learning_period (line 165)
+   - self.model_trained (line 178)
+   - self.network_activities (line 162)
+   - self.np (line 136)
+   - self.process_behaviors (line 161)
+   - self.recent_activities (line 167)
+   - self.scaler (line 176)
+   - self.sklearn_available (line 123)
+   - self.threat_scores (line 163)
+   - self.threat_threshold (line 166)
+   Total: 19 attributes (These are in AIThreatDetector.__init__, not DataGuardianFinal)
+
+2. UI Elements Created in setup_ui() - OK ✅
+   - self.border_frame (line 3282)
+   - self.button_style (line 3620)
+   - self.cpu_display (line 3718)
+   - self.cpu_label (line 3523)
+   - self.dashboard_sync_thread (line 3208)
+   - self.disk_display (line 3744)
+   - self.files_count_label (line 3552)
+   - self.logo_label (line 3303)
+   - self.memory_display (line 3729)
+   - self.monitoring_status (line 3778)
+   - self.network_display (line 3755)
+   - self.protected_count_label (line 3518)
+   - self.protection_status (line 3782)
+   - self.status_frame (line 3379)
+   - self.system_status (line 3794)
+   - self.threat_frame (line 3331)
+   - self.threats_status (line 3790)
+   - self.warning_frame (line 3355)
+   Total: 18 attributes (Created dynamically in setup_ui)
+
+3. Temporary/Function-local Variables - NEED REVIEW ⚠️
+   - self.anchored_path (line 9652) - Temp variable in function
+   - self.dg_ref (line 9650) - Temp variable in function
+   - self.filename (line 9651) - Temp variable in function
+   - self.perm_vars (line 11401) - Temp variable in function
+   - self.settings_vars (line 10037) - Used in show_settings function
+   - self.auto_whitelist_var (line 11325) - Temp variable in function
+   Total: 6 attributes (Should be local variables, not self attributes)
+
+4. Persistent State - SHOULD BE IN __init__ ❌
+   - self.anchoring_active (line 9051) - Feature state
+   - self.auto_lock_timeout (line 10332) - Configuration setting
+   - self.current_theme (line 10438) - UI theme setting
+   - self.show_system_tray (line 10789) - UI setting
+   - self.sound_alerts_enabled (line 10323) - Feature flag
+   - self.tray_thread (line 5935) - Background thread
+   Total: 6 attributes (THESE NEED TO BE ADDED TO __init__)
+
+RECOMMENDATION:
+==========================================
+✅ 37 attributes are OK (in other classes or UI elements)
+⚠️ 6 attributes should be local variables (code quality issue)
+❌ 6 attributes MUST be added to __init__ to prevent AttributeError
